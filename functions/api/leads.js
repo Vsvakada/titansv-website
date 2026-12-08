@@ -28,7 +28,8 @@ export async function onRequest(context) {
   const state = clean(data.state, 30);
   const service = clean(data.service, 80);
   const preferredContact = clean(data.preferredContact, 20);
-  const message = clean(data.message, 1000);\n  const referralSource = clean(data.referralSource, 100);\n  const utmSource = clean(data.utmSource, 100);\n  const utmMedium = clean(data.utmMedium, 100);\n  const utmCampaign = clean(data.utmCampaign, 100);
+  const message = clean(data.message, 1000);
+  const referralSource = clean(data.referralSource, 100);\n  const utmSource = clean(data.utmSource, 100);\n  const utmMedium = clean(data.utmMedium, 100);\n  const utmCampaign = clean(data.utmCampaign, 100);
   if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !state || !ALLOWED_SERVICES.has(service) || !["Phone", "Email"].includes(preferredContact) || data.consent !== true) {
     return json({ error: "Please complete all required fields and agree to be contacted about this inquiry." }, 400);
   }
@@ -55,7 +56,11 @@ export async function onRequest(context) {
     `State: ${state}`,
     `Preferred contact method: ${preferredContact}`,
     `Contact consent: Yes, for this inquiry by phone or email`,
-    message ? `Message: ${message}` : "",\n    referralSource ? `Referral code: ${referralSource}` : "",\n    utmSource ? `Marketing source: ${utmSource}` : "",\n    utmMedium ? `Marketing medium: ${utmMedium}` : "",\n    utmCampaign ? `Marketing campaign: ${utmCampaign}` : ""
+    message ? `Message: ${message}` : "",
+    referralSource ? `Referral code: ${referralSource}` : "",
+    utmSource ? `Marketing source: ${utmSource}` : "",
+    utmMedium ? `Marketing medium: ${utmMedium}` : "",
+    utmCampaign ? `Marketing campaign: ${utmCampaign}` : ""
   ].filter(Boolean);
   const note = await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
     method: "POST", headers,
