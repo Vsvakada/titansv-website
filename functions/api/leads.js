@@ -59,7 +59,7 @@ export async function onRequest(context) {
   ].filter(Boolean);
   const note = await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
     method: "POST", headers,
-    body: JSON.stringify({ properties: { hs_timestamp: String(Date.now()), hs_note_body: noteLines.join("\\n") }, associations: [{ to: { id: String(contactId) }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 202 }] }] })
+    body: JSON.stringify({ properties: { hs_timestamp: String(Date.now()), hs_note_body: noteLines.join("\n") }, associations: [{ to: { id: String(contactId) }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 202 }] }] })
   });
   if (!note.ok) {
     const noteBody = await note.json().catch(() => ({}));
