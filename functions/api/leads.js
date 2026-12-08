@@ -29,7 +29,10 @@ export async function onRequest(context) {
   const service = clean(data.service, 80);
   const preferredContact = clean(data.preferredContact, 20);
   const message = clean(data.message, 1000);
-  const referralSource = clean(data.referralSource, 100);\n  const utmSource = clean(data.utmSource, 100);\n  const utmMedium = clean(data.utmMedium, 100);\n  const utmCampaign = clean(data.utmCampaign, 100);
+  const referralSource = clean(data.referralSource, 100);
+  const utmSource = clean(data.utmSource, 100);
+  const utmMedium = clean(data.utmMedium, 100);
+  const utmCampaign = clean(data.utmCampaign, 100);
   if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !state || !ALLOWED_SERVICES.has(service) || !["Phone", "Email"].includes(preferredContact) || data.consent !== true) {
     return json({ error: "Please complete all required fields and agree to be contacted about this inquiry." }, 400);
   }
