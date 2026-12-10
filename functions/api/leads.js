@@ -1,7 +1,11 @@
 const ALLOWED_SERVICES = new Set([
   "Term Life Insurance", "Indexed Universal Life (IUL)", "ACA Health Insurance",
   "Retirement Planning", "Annuities", "Public Notary Services",
-  "Insurance Agent Opportunity", "Notary Business Opportunity", "Wills & Trusts Information", "Other"
+  "Insurance Agent Opportunity", "Notary Business Opportunity", "Wills & Trusts Information", "Other",
+  "Home Improvement: Kitchen Remodeling", "Home Improvement: Bathroom Remodeling",
+  "Home Improvement: Decks & Porches", "Home Improvement: Flooring",
+  "Home Improvement: Exterior Renovation", "Home Improvement: Whole-Home Remodeling",
+  "Home Improvement: Other Project"
 ]);
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
@@ -29,6 +33,10 @@ export async function onRequest(context) {
   const service = clean(data.service, 80);
   const preferredContact = clean(data.preferredContact, 20);
   const message = clean(data.message, 1000);
+  const city = clean(data.city, 60);
+  const zipCode = clean(data.zipCode, 10);
+  const projectTimeline = clean(data.projectTimeline, 60);
+  const isHomeImprovement = service.startsWith("Home Improvement:");
   const referralSource = clean(data.referralSource, 100);
   const rawLandingPage = clean(data.landingPage, 160);
   const landingPage = /^\/[A-Za-z0-9/_-]*(?:\.[A-Za-z0-9_-]+)?$/.test(rawLandingPage) ? rawLandingPage : "/";
@@ -42,7 +50,7 @@ export async function onRequest(context) {
   const utmSource = clean(data.utmSource, 100);
   const utmMedium = clean(data.utmMedium, 100);
   const utmCampaign = clean(data.utmCampaign, 100);
-  if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !state || !ALLOWED_SERVICES.has(service) || !["Phone", "Email"].includes(preferredContact) || data.consent !== true) {
+  if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !state || !ALLOWED_SERVICES.has(service) || !["Phone", "Email"].includes(preferredContact) || data.consent !== true || (isHomeImprovement && (state !== "North Carolina" || !city || !/^\d{5}$/.test(zipCode) || data.shareConsent !== true))) {
     return json({ error: "Please complete all required fields and agree to be contacted about this inquiry." }, 400);
   }
   const headers = { Authorization: `Bearer ${env.HUBSPOT_ACCESS_TOKEN}`, "Content-Type": "application/json" };
@@ -66,10 +74,16 @@ export async function onRequest(context) {
     "TitanSV website inquiry",
     `Landing page: ${landingPage}`,
     `Consent recorded at: ${new Date().toISOString()}`,
+    `Business line: ${isHomeImprovement ? "Home Improvement Lead Referral" : "Financial Services"}`,
     `Service of interest: ${service}`,
     `State: ${state}`,
     `Preferred contact method: ${preferredContact}`,
     `Contact consent: Yes, for this inquiry by phone or email`,
+    isHomeImprovement ? `Homeowner permission to share inquiry with independent contractors: Yes` : "",
+    isHomeImprovement ? `Project city: ${city}` : "",
+    isHomeImprovement ? `Project ZIP code: ${zipCode}` : "",
+    isHomeImprovement && projectTimeline ? `Project timeline: ${projectTimeline}` : "",
+    isHomeImprovement ? `Optional marketing consent: ${data.marketingConsent === true ? "Yes" : "No"}` : "",
     message ? `Message: ${message}` : "",
     referralSource ? `Referral code: ${referralSource}` : "",
     utmSource ? `Marketing source: ${utmSource}` : "",
