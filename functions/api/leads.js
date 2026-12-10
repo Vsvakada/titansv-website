@@ -20,7 +20,7 @@ export async function onRequest(context) {
   try { data = await request.json(); } catch { return json({ error: "Please check the form and try again." }, 400); }
   // Honeypot: silently accept automated submissions without forwarding them.
   if (typeof data.website === "string" && data.website.trim()) return json({ ok: true });
-  const clean = (value, max) => typeof value === "string" ? value.replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, max) : "";
+  const clean = (value, max) => typeof value === "string" ? value.replace(/[\r\n\t]+/g, " ").trim().slice(0, max) : "";
   const firstName = clean(data.firstName, 80);
   const lastName = clean(data.lastName, 80);
   const email = clean(data.email, 254).toLowerCase();
