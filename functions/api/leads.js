@@ -50,7 +50,7 @@ export async function onRequest(context) {
   const utmSource = clean(data.utmSource, 100);
   const utmMedium = clean(data.utmMedium, 100);
   const utmCampaign = clean(data.utmCampaign, 100);
-  if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !state || !ALLOWED_SERVICES.has(service) || !["Phone", "Email"].includes(preferredContact) || data.consent !== true) {
+  if (!firstName || !lastName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !phone || !state || !ALLOWED_SERVICES.has(service) || !["Phone", "Email"].includes(preferredContact) || data.consent !== true || (isHomeImprovement && (state !== "North Carolina" || !city || !/^\d{5}$/.test(zipCode) || data.shareConsent !== true))) {
     return json({ error: "Please complete all required fields and agree to be contacted about this inquiry." }, 400);
   }
   const headers = { Authorization: `Bearer ${env.HUBSPOT_ACCESS_TOKEN}`, "Content-Type": "application/json" };
