@@ -20,7 +20,7 @@ export async function onRequest(context) {
   try { data = await request.json(); } catch { return json({ error: "Please check the form and try again." }, 400); }
   // Honeypot: silently accept automated submissions without forwarding them.
   if (typeof data.website === "string" && data.website.trim()) return json({ ok: true });
-  const clean = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+  const clean = (value, max) => typeof value === "string" ? value.replace(/[\\r\\n\\t]+/g, " ").trim().slice(0, max) : "";
   const firstName = clean(data.firstName, 80);
   const lastName = clean(data.lastName, 80);
   const email = clean(data.email, 254).toLowerCase();
@@ -34,6 +34,11 @@ export async function onRequest(context) {
   const landingPage = /^\/[A-Za-z0-9/_-]*(?:\.[A-Za-z0-9_-]+)?$/.test(rawLandingPage) ? rawLandingPage : "/";
   const utmTerm = clean(data.utmTerm, 100);
   const utmContent = clean(data.utmContent, 100);
+  const pageTitle = clean(data.pageTitle, 200);
+  const referrer = clean(data.referrer, 500);
+  const gclid = clean(data.gclid, 200);
+  const fbclid = clean(data.fbclid, 200);
+  const msclkid = clean(data.msclkid, 200);
   const utmSource = clean(data.utmSource, 100);
   const utmMedium = clean(data.utmMedium, 100);
   const utmCampaign = clean(data.utmCampaign, 100);
@@ -71,7 +76,12 @@ export async function onRequest(context) {
     utmMedium ? `Marketing medium: ${utmMedium}` : "",
     utmCampaign ? `Marketing campaign: ${utmCampaign}` : "",
     utmTerm ? `Marketing keyword: ${utmTerm}` : "",
-    utmContent ? `Marketing content: ${utmContent}` : ""
+    utmContent ? `Marketing content: ${utmContent}` : "",
+    pageTitle ? `Page title: ${pageTitle}` : "",
+    referrer ? `Referrer: ${referrer}` : "",
+    gclid ? `Google click ID: ${gclid}` : "",
+    fbclid ? `Facebook click ID: ${fbclid}` : "",
+    msclkid ? `Microsoft click ID: ${msclkid}` : ""
   ].filter(Boolean);
   const note = await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
     method: "POST", headers,
