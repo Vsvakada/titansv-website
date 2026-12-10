@@ -1,7 +1,7 @@
 const ALLOWED_SERVICES = new Set([
   "Term Life Insurance", "Indexed Universal Life (IUL)", "ACA Health Insurance",
   "Retirement Planning", "Annuities", "Public Notary Services",
-  "Insurance Agent Opportunity", "Notary Business Opportunity", "Other"
+  "Insurance Agent Opportunity", "Notary Business Opportunity", "Wills & Trusts Information", "Other"
 ]);
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
@@ -30,6 +30,10 @@ export async function onRequest(context) {
   const preferredContact = clean(data.preferredContact, 20);
   const message = clean(data.message, 1000);
   const referralSource = clean(data.referralSource, 100);
+  const rawLandingPage = clean(data.landingPage, 160);
+  const landingPage = /^\/[A-Za-z0-9/_-]*(?:\.[A-Za-z0-9_-]+)?$/.test(rawLandingPage) ? rawLandingPage : "/";
+  const utmTerm = clean(data.utmTerm, 100);
+  const utmContent = clean(data.utmContent, 100);
   const utmSource = clean(data.utmSource, 100);
   const utmMedium = clean(data.utmMedium, 100);
   const utmCampaign = clean(data.utmCampaign, 100);
@@ -55,6 +59,8 @@ export async function onRequest(context) {
   }
   const noteLines = [
     "TitanSV website inquiry",
+    `Landing page: ${landingPage}`,
+    `Consent recorded at: ${new Date().toISOString()}`,
     `Service of interest: ${service}`,
     `State: ${state}`,
     `Preferred contact method: ${preferredContact}`,
@@ -63,7 +69,9 @@ export async function onRequest(context) {
     referralSource ? `Referral code: ${referralSource}` : "",
     utmSource ? `Marketing source: ${utmSource}` : "",
     utmMedium ? `Marketing medium: ${utmMedium}` : "",
-    utmCampaign ? `Marketing campaign: ${utmCampaign}` : ""
+    utmCampaign ? `Marketing campaign: ${utmCampaign}` : "",
+    utmTerm ? `Marketing keyword: ${utmTerm}` : "",
+    utmContent ? `Marketing content: ${utmContent}` : ""
   ].filter(Boolean);
   const note = await fetch("https://api.hubapi.com/crm/v3/objects/notes", {
     method: "POST", headers,
